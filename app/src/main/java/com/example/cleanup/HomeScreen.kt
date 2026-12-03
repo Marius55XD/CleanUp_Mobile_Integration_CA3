@@ -1,14 +1,6 @@
 
 package com.example.cleanup
 
-
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -28,17 +20,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.YearMonth
+import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
-import java.time.LocalDate
 
-
-private val BackgroundColour = Color(0xFFF5F7F4)
 private val PrimaryGreen = Color(0xFF559B83)
-private val LightGreen = Color(0xFFDCEDE5)
-private val DarkText = Color(0xFF293B34)
 
-//cleaning task data
+// Cleaning task data
 data class CleaningTask(
     val title: String,
     val room: String,
@@ -51,7 +39,7 @@ data class CleaningTask(
 @Composable
 fun HomeScreen() {
 
-    //Calendar state
+    // Calendar state
     var currentMonth by remember {
         mutableStateOf(YearMonth.now())
     }
@@ -64,7 +52,7 @@ fun HomeScreen() {
         mutableStateOf(false)
     }
 
-    //cleaning tasks
+    // Cleaning tasks
     val tasks = remember {
         mutableStateListOf(
             CleaningTask("Clean kitchen counters", "Kitchen", "10:00 AM"),
@@ -73,13 +61,18 @@ fun HomeScreen() {
         )
     }
 
-    //completion status
+    // Completion status
     val completedTasks = remember {
         mutableStateListOf(false, true, false)
     }
 
     val completedCount = completedTasks.count { it }
-    val progress = completedCount.toFloat() / tasks.size
+
+    val progress = if (tasks.isEmpty()) {
+        0f
+    } else {
+        completedCount.toFloat() / tasks.size
+    }
 
     val calendarDays =
         List(currentMonth.atDay(1).dayOfWeek.value - 1) { 0 } +
@@ -88,9 +81,10 @@ fun HomeScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundColour)
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
+
         if (showAddTask) {
 
             AddTaskScreen(
@@ -121,32 +115,32 @@ fun HomeScreen() {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(BackgroundColour)
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(16.dp)
             ) {
 
+                // App heading
                 Text(
                     text = "CleanUp.",
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
-                    color = DarkText
+                    color = MaterialTheme.colorScheme.onBackground
                 )
-
 
                 Text(
                     text = "Your home, your schedule.",
                     fontSize = 14.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                //calendar card
+                // Calendar card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.surface
                     )
                 ) {
 
@@ -154,7 +148,7 @@ fun HomeScreen() {
                         modifier = Modifier.padding(16.dp)
                     ) {
 
-                        //month and year
+                        // Month and year
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -168,10 +162,11 @@ fun HomeScreen() {
                                 ) + " ${currentMonth.year}",
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = DarkText
+                                color = MaterialTheme.colorScheme.onSurface
                             )
 
                             Row {
+
                                 TextButton(
                                     onClick = {
                                         currentMonth = currentMonth.minusMonths(1)
@@ -194,10 +189,11 @@ fun HomeScreen() {
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        //week names
+                        // Weekday names
                         Row(
                             modifier = Modifier.fillMaxWidth()
                         ) {
+
                             listOf("M", "T", "W", "T", "F", "S", "S")
                                 .forEach { day ->
 
@@ -207,7 +203,7 @@ fun HomeScreen() {
                                     ) {
                                         Text(
                                             text = day,
-                                            color = Color.Gray,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 13.sp
                                         )
                                     }
@@ -216,7 +212,7 @@ fun HomeScreen() {
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        //Calendar dates
+                        // Calendar dates
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(9),
                             modifier = Modifier
@@ -235,10 +231,11 @@ fun HomeScreen() {
                                         .padding(3.dp)
                                         .clip(CircleShape)
                                         .background(
-                                            if (day == selectedDate && day != 0)
+                                            if (day == selectedDate && day != 0) {
                                                 PrimaryGreen
-                                            else
-                                                LightGreen
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceVariant
+                                            }
                                         )
                                         .clickable(enabled = day != 0) {
                                             selectedDate = day
@@ -247,16 +244,19 @@ fun HomeScreen() {
                                 ) {
 
                                     if (day != 0) {
+
                                         Text(
                                             text = day.toString(),
-                                            color = if (day == selectedDate)
+                                            color = if (day == selectedDate) {
                                                 Color.White
-                                            else
-                                                DarkText,
-                                            fontWeight = if (day == selectedDate)
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            fontWeight = if (day == selectedDate) {
                                                 FontWeight.Bold
-                                            else
+                                            } else {
                                                 FontWeight.Normal
+                                            }
                                         )
                                     }
                                 }
@@ -267,11 +267,12 @@ fun HomeScreen() {
 
                 Spacer(modifier = Modifier.height(24.dp))
 
+                // Cleaning tasks heading
                 Text(
                     text = "Cleaning Tasks",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = DarkText
+                    color = MaterialTheme.colorScheme.onBackground
                 )
 
                 Text(
@@ -282,12 +283,12 @@ fun HomeScreen() {
                         )
                     } $selectedDate",
                     fontSize = 13.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                //scrollable tasks list
+                // Scrollable tasks list
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -299,7 +300,7 @@ fun HomeScreen() {
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = Color.White
+                                containerColor = MaterialTheme.colorScheme.surface
                             )
                         ) {
 
@@ -325,13 +326,13 @@ fun HomeScreen() {
                                     Text(
                                         text = task.title,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = DarkText
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
 
                                     Text(
                                         text = "${task.room} • ${task.time}",
                                         fontSize = 12.sp,
-                                        color = Color.Gray
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -341,12 +342,12 @@ fun HomeScreen() {
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                //progress
+                // Cleaning progress
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = LightGreen
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
                     )
                 ) {
 
@@ -362,7 +363,7 @@ fun HomeScreen() {
                             Text(
                                 text = "Cleaning Progress",
                                 fontWeight = FontWeight.Bold,
-                                color = DarkText
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
 
                             Text(
@@ -381,7 +382,7 @@ fun HomeScreen() {
                                 .height(8.dp)
                                 .clip(CircleShape),
                             color = PrimaryGreen,
-                            trackColor = Color.White
+                            trackColor = MaterialTheme.colorScheme.surface
                         )
 
                         Spacer(modifier = Modifier.height(6.dp))
@@ -389,11 +390,11 @@ fun HomeScreen() {
                         Text(
                             text = "$completedCount of ${tasks.size} tasks completed",
                             fontSize = 12.sp,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
                 }
             }
-            }
-            }
+        }
+    }
 }

@@ -32,7 +32,7 @@ fun BottomNavigationBar(
         NavigationItem("Home", Icons.Default.CalendarMonth),
         NavigationItem("Tasks", Icons.Default.Checklist),
         NavigationItem("Add Task", Icons.Default.Add),
-        NavigationItem("Progress", Icons.Default.BarChart)
+        NavigationItem("Settings", Icons.Default.BarChart)
     )
 
     NavigationBar(

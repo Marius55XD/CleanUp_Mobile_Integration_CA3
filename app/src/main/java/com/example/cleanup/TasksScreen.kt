@@ -18,7 +18,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-//cleaning task data
+// Cleaning task data
 data class ScheduledCleaningTask(
     val id: Int,
     val title: String,
@@ -28,54 +28,14 @@ data class ScheduledCleaningTask(
 )
 
 private val Green = Color(0xFF559B83)
-private val LightBackground = Color(0xFFF5F7F4)
-private val DarkText = Color(0xFF293B34)
 
 @Composable
-fun TasksScreen() {
+fun TasksScreen(
+    tasks: List<ScheduledCleaningTask>,
+    completionTask: MutableList<Int>
+) {
 
-    //Sample cleaning tasks
-    val tasks = remember {
-        listOf(
-            ScheduledCleaningTask(
-                1, "Clean kitchen counters", "Kitchen", "Monday", "10:00 AM"
-            ),
-            ScheduledCleaningTask(
-                2, "Vacuum living room", "Living Room", "Monday", "12:00 PM"
-            ),
-            ScheduledCleaningTask(
-                3, "Clean bathroom", "Bathroom", "Tuesday", "9:00 AM"
-            ),
-            ScheduledCleaningTask(
-                4, "Wash clothes", "Laundry", "Tuesday", "2:00 PM"
-            ),
-            ScheduledCleaningTask(
-                5, "Change bedsheets", "Bedroom", "Wednesday", "10:00 AM"
-            ),
-            ScheduledCleaningTask(
-                6, "Dust furniture", "Living Room", "Wednesday", "11:00 AM"
-            ),
-            ScheduledCleaningTask(
-                7, "Mop floors", "Kitchen", "Thursday", "10:00 AM"
-            ),
-            ScheduledCleaningTask(
-                8, "Clean windows", "Living Room", "Friday", "11:00 AM"
-            ),
-            ScheduledCleaningTask(
-                9, "Take out rubbish", "Kitchen", "Saturday", "9:00 AM"
-            ),
-            ScheduledCleaningTask(
-                10, "Clean and organise hallway", "Hallway", "Sunday", "11:00 AM"
-            )
-
-        )
-    }
-
-    //Store completed task IDs
-    val completedTasks = remember {
-        mutableStateListOf<Int>()
-    }
-
+    // Days of the week
     val days = listOf(
         "Monday",
         "Tuesday",
@@ -95,6 +55,7 @@ fun TasksScreen() {
                 (currentDay - Calendar.MONDAY + 7) % 7
 
             add(Calendar.DAY_OF_MONTH, -difference)
+
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
@@ -102,31 +63,44 @@ fun TasksScreen() {
         }
     }
 
-    //Calculate the date for each weekday
-    val dateFormat = SimpleDateFormat("d MMMM", Locale.getDefault())
+    // Calculate the date for each weekday
+    val dateFormat = remember {
+        SimpleDateFormat("d MMMM", Locale.getDefault())
+    }
 
     val dayDates = days.mapIndexed { index, day ->
+
         val calendar = weekStart.clone() as Calendar
+
         calendar.add(Calendar.DAY_OF_MONTH, index)
 
         day to dateFormat.format(calendar.time)
     }
 
-    val completedCount = completedTasks.size
-    val progress = completedCount.toFloat() / tasks.size
+    // Calculate completed tasks and progress
+    val completedCount = tasks.count { task ->
+        completionTask.contains(task.id)
+    }
+
+    val progress = if (tasks.isEmpty()) {
+        0f
+    } else {
+        completedCount.toFloat() / tasks.size
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LightBackground)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
 
+        // Screen heading
         Text(
             text = "My Cleaning Tasks",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = DarkText
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -134,17 +108,17 @@ fun TasksScreen() {
         Text(
             text = "Organise your weekly cleaning.",
             fontSize = 16.sp,
-            color = Color.Gray
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        //Progress summary
+        // Progress summary
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color(0xFFDCEDE5)
+                containerColor = MaterialTheme.colorScheme.secondaryContainer
             )
         ) {
 
@@ -161,7 +135,7 @@ fun TasksScreen() {
                         text = "Weekly Progress",
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        color = DarkText
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
 
                     Text(
@@ -180,7 +154,7 @@ fun TasksScreen() {
                         .fillMaxWidth()
                         .height(10.dp),
                     color = Green,
-                    trackColor = Color.White
+                    trackColor = MaterialTheme.colorScheme.surface
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -188,14 +162,14 @@ fun TasksScreen() {
                 Text(
                     text = "$completedCount of ${tasks.size} tasks completed",
                     fontSize = 14.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        //Tasks grouped by day
+        // Tasks grouped by day
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -209,14 +183,16 @@ fun TasksScreen() {
 
                 if (dailyTasks.isNotEmpty()) {
 
+                    // Day heading
                     item {
+
                         Column {
 
                             Text(
                                 text = day,
                                 fontSize = 21.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = DarkText
+                                color = MaterialTheme.colorScheme.onBackground
                             )
 
                             Text(
@@ -227,19 +203,20 @@ fun TasksScreen() {
                         }
                     }
 
+                    // Tasks for that day
                     items(
-                        dailyTasks,
+                        items = dailyTasks,
                         key = { it.id }
                     ) { task ->
 
                         val isCompleted =
-                            completedTasks.contains(task.id)
+                            completionTask.contains(task.id)
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = Color.White
+                                containerColor = MaterialTheme.colorScheme.surface
                             )
                         ) {
 
@@ -250,14 +227,17 @@ fun TasksScreen() {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
 
+                                // Task completion checkbox
                                 Checkbox(
                                     checked = isCompleted,
                                     onCheckedChange = { checked ->
 
                                         if (checked) {
-                                            completedTasks.add(task.id)
+                                            if (!completionTask.contains(task.id)) {
+                                                completionTask.add(task.id)
+                                            }
                                         } else {
-                                            completedTasks.remove(task.id)
+                                            completionTask.remove(task.id)
                                         }
                                     },
                                     colors = CheckboxDefaults.colors(
@@ -269,6 +249,7 @@ fun TasksScreen() {
                                     modifier = Modifier.width(10.dp)
                                 )
 
+                                // Task information
                                 Column(
                                     modifier = Modifier.weight(1f)
                                 ) {
@@ -277,24 +258,28 @@ fun TasksScreen() {
                                         text = task.title,
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (isCompleted)
-                                            Color.Gray
-                                        else
-                                            DarkText
+                                        color = if (isCompleted) {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        }
                                     )
 
                                     Spacer(
                                         modifier = Modifier.height(5.dp)
                                     )
+
                                     Text(
                                         text = "${task.room} • ${task.time}",
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = Color(0xFF68756F)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
 
+                                // Completed status
                                 if (isCompleted) {
+
                                     Text(
                                         text = "Done",
                                         fontSize = 14.sp,
