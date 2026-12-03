@@ -393,71 +393,7 @@ fun HomeScreen() {
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // Bottom Navigation Bar
-                NavigationBar(
-                    modifier = Modifier.offset(y = 23.dp),
-                    containerColor = BackgroundColour,
-                    tonalElevation = 0.dp
-                ) {
-
-                    NavigationBarItem(
-                        selected = true,
-                        onClick = {},
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Default.Home,
-                                contentDescription = "Home"
-                            )
-                        },
-                        label = { Text("Home") }
-                    )
-
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = {
-                            // Tasks screen will be added later
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Default.Checklist,
-                                contentDescription = "Tasks"
-                            )
-                        },
-                        label = { Text("Tasks") }
-                    )
-
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = {
-                            showAddTask = true
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Default.AddCircle,
-                                contentDescription = "Add Task"
-                            )
-                        },
-                        label = { Text("Add Task") }
-                    )
-
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = {
-                            // Progress screen will be added later
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = Icons.Default.BarChart,
-                                contentDescription = "Progress"
-                            )
-                        },
-                        label = { Text("Progress") }
-                    )
-                }
             }
-        }
-    }
+            }
+            }
 }
