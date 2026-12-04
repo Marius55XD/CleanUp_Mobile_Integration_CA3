@@ -1,4 +1,3 @@
-
 package com.example.cleanup
 
 import androidx.compose.foundation.background
@@ -24,7 +23,8 @@ data class ScheduledCleaningTask(
     val title: String,
     val room: String,
     val day: String,
-    val time: String
+    val time: String,
+    val scheduledDate: String = ""
 )
 
 private val Green = Color(0xFF559B83)
@@ -32,7 +32,8 @@ private val Green = Color(0xFF559B83)
 @Composable
 fun TasksScreen(
     tasks: List<ScheduledCleaningTask>,
-    completionTask: MutableList<Int>
+    completionTask: Set<Int>,
+    onTaskCompleted: (Int, Boolean) -> Unit
 ) {
 
     // Days of the week
@@ -231,14 +232,7 @@ fun TasksScreen(
                                 Checkbox(
                                     checked = isCompleted,
                                     onCheckedChange = { checked ->
-
-                                        if (checked) {
-                                            if (!completionTask.contains(task.id)) {
-                                                completionTask.add(task.id)
-                                            }
-                                        } else {
-                                            completionTask.remove(task.id)
-                                        }
+                                        onTaskCompleted(task.id, checked)
                                     },
                                     colors = CheckboxDefaults.colors(
                                         checkedColor = Green

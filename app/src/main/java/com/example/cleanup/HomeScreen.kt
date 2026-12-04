@@ -1,4 +1,3 @@
-
 package com.example.cleanup
 
 import androidx.compose.foundation.background
@@ -37,7 +36,11 @@ data class CleaningTask(
 )
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    tasks: List<ScheduledCleaningTask>,
+    completedTasks: Set<Int>,
+    onTaskCompleted: (Int, Boolean) -> Unit
+) {
 
     // Calendar state
     var currentMonth by remember {
@@ -48,30 +51,25 @@ fun HomeScreen() {
         mutableIntStateOf(LocalDate.now().dayOfMonth)
     }
 
-    var showAddTask by remember {
-        mutableStateOf(false)
+    //currently selected on the calendar
+    val selectedDateKey = currentMonth
+        .atDay(selectedDate)
+        .toString()
+
+ //scheduled for the selected date
+    val dailyTasks = tasks.filter { task ->
+        task.scheduledDate == selectedDateKey
     }
 
-    // Cleaning tasks
-    val tasks = remember {
-        mutableStateListOf(
-            CleaningTask("Clean kitchen counters", "Kitchen", "10:00 AM"),
-            CleaningTask("Vacuum the floor", "Living Room", "12:00 PM"),
-            CleaningTask("Clean bathroom", "Bathroom", "3:00 PM")
-        )
+//progress for the selected date
+    val completedCount = dailyTasks.count { task ->
+        completedTasks.contains(task.id)
     }
 
-    // Completion status
-    val completedTasks = remember {
-        mutableStateListOf(false, true, false)
-    }
-
-    val completedCount = completedTasks.count { it }
-
-    val progress = if (tasks.isEmpty()) {
+    val progress = if (dailyTasks.isEmpty()) {
         0f
     } else {
-        completedCount.toFloat() / tasks.size
+        completedCount.toFloat() / dailyTasks.size
     }
 
     val calendarDays =
@@ -85,314 +83,286 @@ fun HomeScreen() {
             .padding(16.dp)
     ) {
 
-        if (showAddTask) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(16.dp)
+        ) {
 
-            AddTaskScreen(
-                onBack = {
-                    showAddTask = false
-                },
-                onSave = { title, description, room, date, priority ->
-
-                    tasks.add(
-                        CleaningTask(
-                            title = title,
-                            room = room,
-                            time = if (date.isBlank()) "No date" else date,
-                            description = description,
-                            scheduledDate = date,
-                            priority = priority
-                        )
-                    )
-
-                    completedTasks.add(false)
-
-                    showAddTask = false
-                }
+            // App heading
+            Text(
+                text = "CleanUp.",
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
             )
 
-        } else {
+            Text(
+                text = "Your home, your schedule.",
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(16.dp)
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Calendar card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             ) {
 
-                // App heading
-                Text(
-                    text = "CleanUp.",
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-
-                Text(
-                    text = "Your home, your schedule.",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Calendar card
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    )
+                Column(
+                    modifier = Modifier.padding(16.dp)
                 ) {
 
-                    Column(
-                        modifier = Modifier.padding(16.dp)
+                    // Month and year
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
 
-                        // Month and year
+                        Text(
+                            text = currentMonth.month.getDisplayName(
+                                TextStyle.FULL,
+                                Locale.ENGLISH
+                            ) + " ${currentMonth.year}",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+
+                        Row {
+
+                            TextButton(
+                                onClick = {
+                                    currentMonth = currentMonth.minusMonths(1)
+                                    selectedDate = 1
+                                }
+                            ) {
+                                Text("<", color = PrimaryGreen)
+                            }
+
+                            TextButton(
+                                onClick = {
+                                    currentMonth = currentMonth.plusMonths(1)
+                                    selectedDate = 1
+                                }
+                            ) {
+                                Text(">", color = PrimaryGreen)
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Weekday names
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+
+                        listOf("M", "T", "W", "T", "F", "S", "S")
+                            .forEach { day ->
+
+                                Box(
+                                    modifier = Modifier.weight(1f),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = day,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 13.sp
+                                    )
+                                }
+                            }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    // Calendar dates
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(9),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp),
+                        userScrollEnabled = false
+                    ) {
+
+                        items(calendarDays.size) { index ->
+
+                            val day = calendarDays[index]
+
+                            Box(
+                                modifier = Modifier
+                                    .aspectRatio(1f)
+                                    .padding(3.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (day == selectedDate && day != 0) {
+                                            PrimaryGreen
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant
+                                        }
+                                    )
+                                    .clickable(enabled = day != 0) {
+                                        selectedDate = day
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+
+                                if (day != 0) {
+
+                                    Text(
+                                        text = day.toString(),
+                                        color = if (day == selectedDate) {
+                                            Color.White
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        fontWeight = if (day == selectedDate) {
+                                            FontWeight.Bold
+                                        } else {
+                                            FontWeight.Normal
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Cleaning tasks heading
+            Text(
+                text = "Cleaning Tasks",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Text(
+                text = "Tasks for ${
+                    currentMonth.month.getDisplayName(
+                        TextStyle.FULL,
+                        Locale.ENGLISH
+                    )
+                } $selectedDate",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Scrollable tasks list
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+
+                itemsIndexed(dailyTasks) { _, task ->
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        )
+                    ) {
+
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
 
-                            Text(
-                                text = currentMonth.month.getDisplayName(
-                                    TextStyle.FULL,
-                                    Locale.ENGLISH
-                                ) + " ${currentMonth.year}",
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                            Checkbox(
+                                checked = completedTasks.contains(task.id),
+                                onCheckedChange = { checked ->
+                                    onTaskCompleted(task.id, checked)
+                                },
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = PrimaryGreen
+                                )
                             )
 
-                            Row {
-
-                                TextButton(
-                                    onClick = {
-                                        currentMonth = currentMonth.minusMonths(1)
-                                        selectedDate = 1
-                                    }
-                                ) {
-                                    Text("<", color = PrimaryGreen)
-                                }
-
-                                TextButton(
-                                    onClick = {
-                                        currentMonth = currentMonth.plusMonths(1)
-                                        selectedDate = 1
-                                    }
-                                ) {
-                                    Text(">", color = PrimaryGreen)
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Weekday names
-                        Row(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-
-                            listOf("M", "T", "W", "T", "F", "S", "S")
-                                .forEach { day ->
-
-                                    Box(
-                                        modifier = Modifier.weight(1f),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = day,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            fontSize = 13.sp
-                                        )
-                                    }
-                                }
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Calendar dates
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(9),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(180.dp),
-                            userScrollEnabled = false
-                        ) {
-
-                            items(calendarDays.size) { index ->
-
-                                val day = calendarDays[index]
-
-                                Box(
-                                    modifier = Modifier
-                                        .aspectRatio(1f)
-                                        .padding(3.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (day == selectedDate && day != 0) {
-                                                PrimaryGreen
-                                            } else {
-                                                MaterialTheme.colorScheme.surfaceVariant
-                                            }
-                                        )
-                                        .clickable(enabled = day != 0) {
-                                            selectedDate = day
-                                        },
-                                    contentAlignment = Alignment.Center
-                                ) {
-
-                                    if (day != 0) {
-
-                                        Text(
-                                            text = day.toString(),
-                                            color = if (day == selectedDate) {
-                                                Color.White
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                            fontWeight = if (day == selectedDate) {
-                                                FontWeight.Bold
-                                            } else {
-                                                FontWeight.Normal
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Cleaning tasks heading
-                Text(
-                    text = "Cleaning Tasks",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-
-                Text(
-                    text = "Tasks for ${
-                        currentMonth.month.getDisplayName(
-                            TextStyle.FULL,
-                            Locale.ENGLISH
-                        )
-                    } $selectedDate",
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Scrollable tasks list
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-
-                    itemsIndexed(tasks) { index, task ->
-
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface
-                            )
-                        ) {
-
-                            Row(
-                                modifier = Modifier.padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                            Column(
+                                modifier = Modifier.weight(1f)
                             ) {
 
-                                Checkbox(
-                                    checked = completedTasks[index],
-                                    onCheckedChange = {
-                                        completedTasks[index] = it
-                                    },
-                                    colors = CheckboxDefaults.colors(
-                                        checkedColor = PrimaryGreen
-                                    )
+                                Text(
+                                    text = task.title,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
 
-                                Column(
-                                    modifier = Modifier.weight(1f)
-                                ) {
-
-                                    Text(
-                                        text = task.title,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-
-                                    Text(
-                                        text = "${task.room} • ${task.time}",
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                                Text(
+                                    text = "${task.room} • ${task.time}",
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-                // Cleaning progress
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    )
+            // Cleaning progress
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                )
+            ) {
+
+                Column(
+                    modifier = Modifier.padding(16.dp)
                 ) {
 
-                    Column(
-                        modifier = Modifier.padding(16.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-
-                            Text(
-                                text = "Cleaning Progress",
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-
-                            Text(
-                                text = "${(progress * 100).toInt()}%",
-                                fontWeight = FontWeight.Bold,
-                                color = PrimaryGreen
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        LinearProgressIndicator(
-                            progress = { progress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp)
-                                .clip(CircleShape),
-                            color = PrimaryGreen,
-                            trackColor = MaterialTheme.colorScheme.surface
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
                         Text(
-                            text = "$completedCount of ${tasks.size} tasks completed",
-                            fontSize = 12.sp,
+                            text = "Cleaning Progress",
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
+
+                        Text(
+                            text = "${(progress * 100).toInt()}%",
+                            fontWeight = FontWeight.Bold,
+                            color = PrimaryGreen
+                        )
                     }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(CircleShape),
+                        color = PrimaryGreen,
+                        trackColor = MaterialTheme.colorScheme.surface
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = "$completedCount of ${dailyTasks.size} tasks completed",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
                 }
             }
         }

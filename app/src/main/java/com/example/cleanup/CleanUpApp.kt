@@ -1,55 +1,43 @@
-
 package com.example.cleanup
 
 import android.util.Log
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.cleanup.ui.CleanUpViewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.Date
 
 @Composable
-fun CleanUpApp() {
+fun CleanUpApp(
+    cleanUpViewModel: CleanUpViewModel = viewModel()
+) {
+
+    // Observe the shared state from the ViewModel
+    val uiState by cleanUpViewModel.uiState
+        .collectAsStateWithLifecycle()
 
     var selectedScreen by remember {
         mutableIntStateOf(0)
     }
 
-    var darkModeEnabled by remember {
-        mutableStateOf(false)
-    }
-
     val context = LocalContext.current
 
-    // Store cleaning tasks in one shared list
-    val tasks = remember {
-        mutableStateListOf<ScheduledCleaningTask>()
-    }
-
-    // Store completed task IDs
-    val completedTasks = remember {
-        mutableStateListOf<Int>()
-    }
-
-    // Generate unique task IDs
-    var nextTaskId by remember {
-        mutableIntStateOf(1)
-    }
-
     MaterialTheme(
-        colorScheme = if (darkModeEnabled){
+        colorScheme = if (uiState.darkModeEnabled) {
             darkColorScheme()
-        }else{
+        } else {
             lightColorScheme()
         }
-    ){
+    ) {
+
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
                 BottomNavigationBar(
                     selectedItem = selectedScreen,
@@ -64,18 +52,32 @@ fun CleanUpApp() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .background(MaterialTheme.colorScheme.background)
             ) {
 
                 when (selectedScreen) {
 
                     // Home screen
-                    0 -> HomeScreen()
+                    0 -> HomeScreen(
+                        tasks = uiState.tasks,
+                        completedTasks = uiState.completedTasks,
+                        onTaskCompleted = { taskId, completed ->
+                            cleanUpViewModel.setTaskCompleted(
+                                taskId = taskId,
+                                completed = completed
+                            )
+                        }
+                    )
 
                     // Cleaning tasks screen
                     1 -> TasksScreen(
-                        tasks = tasks,
-                        completionTask = completedTasks
+                        tasks = uiState.tasks,
+                        completionTask = uiState.completedTasks,
+                        onTaskCompleted = { taskId, completed ->
+                            cleanUpViewModel.setTaskCompleted(
+                                taskId = taskId,
+                                completed = completed
+                            )
+                        }
                     )
 
                     // Add task screen
@@ -120,20 +122,24 @@ fun CleanUpApp() {
                                     Locale.ENGLISH
                                 ).format(parsedDate)
 
-                                // Create and store the new task
-                                val newTask = ScheduledCleaningTask(
-                                    id = nextTaskId++,
+                                // Store the full date for calendar filtering
+                                val scheduledDate = SimpleDateFormat(
+                                    "yyyy-MM-dd",
+                                    Locale.ENGLISH
+                                ).format(parsedDate)
+
+                                cleanUpViewModel.addTask(
                                     title = name,
                                     room = room,
                                     day = taskDay,
-                                    time = "Not specified"
+                                    time = "Not specified",
+                                    scheduledDate = scheduledDate
                                 )
-
-                                tasks.add(newTask)
 
                                 Log.d(
                                     "CleanUp",
-                                    "Task saved. Total tasks: ${tasks.size}"
+                                    "Task saved. Total tasks: " +
+                                            cleanUpViewModel.uiState.value.tasks.size
                                 )
 
                                 Toast.makeText(
@@ -145,19 +151,17 @@ fun CleanUpApp() {
                                 selectedScreen = 1
                             }
                         }
-
                     )
-                    3 -> ProfileScreen (
-                        darkModeEnabled = darkModeEnabled,
-                        onDarkModeChange = {
-                            darkModeEnabled = it
+
+                    // Settings page
+                    3 -> ProfileScreen(
+                        darkModeEnabled = uiState.darkModeEnabled,
+                        onDarkModeChange = { enabled ->
+                            cleanUpViewModel.setDarkMode(enabled)
                         }
                     )
                 }
-
             }
         }
     }
-
 }
-
