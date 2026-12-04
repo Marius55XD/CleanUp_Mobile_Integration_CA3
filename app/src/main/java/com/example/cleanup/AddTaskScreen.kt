@@ -10,6 +10,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.LineHeightStyle
 
 @Composable
 fun AddTaskScreen(
@@ -25,13 +31,36 @@ fun AddTaskScreen(
 
     var roomExpanded by remember { mutableStateOf(false) }
 
+    data class RoomOption(
+        val name: String,
+        val imageUrl: String
+    )
+
     val rooms = listOf(
-        "Kitchen",
-        "Bedroom",
-        "Bathroom",
-        "Living Room",
-        "Hallway",
-        "Other"
+        RoomOption(
+            "Kitchen",
+            "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=400"
+        ),
+        RoomOption(
+            "Bedroom",
+            "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=400"
+        ),
+        RoomOption(
+            "Bathroom",
+            "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=400"
+        ),
+        RoomOption(
+            "Living Room",
+            "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=400"
+        ),
+        RoomOption(
+            "Hallway",
+            "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400"
+        ),
+        RoomOption(
+            "Other",
+            "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=400"
+        )
     )
 
     val primaryGreen = Color(0xFF559B83)
@@ -140,9 +169,26 @@ fun AddTaskScreen(
             ) {
                 rooms.forEach { room ->
                     DropdownMenuItem(
-                        text = { Text(room) },
+                        text = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ){
+                                AsyncImage(
+                                    model = room.imageUrl,
+                                    contentDescription = room.name,
+                                    modifier = Modifier
+                                        .size(55.dp)
+                                        .clip(RoundedCornerShape(8.dp)),
+                                    contentScale = ContentScale.Crop
+                                )
+
+                                Spacer(modifier = Modifier.width(12.dp))
+
+                                Text(room.name)
+                            }
+                        },
                         onClick = {
-                            selectedRoom = room
+                            selectedRoom = room.name
                             roomExpanded = false
                         }
                     )
