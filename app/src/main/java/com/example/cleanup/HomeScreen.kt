@@ -22,6 +22,8 @@ import java.time.YearMonth
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 
 private val PrimaryGreen = Color(0xFF559B83)
 
@@ -71,6 +73,12 @@ fun HomeScreen(
     } else {
         completedCount.toFloat() / dailyTasks.size
     }
+    // Animate cleaning progress
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = tween(durationMillis = 600),
+        label = "CleaningProgress"
+    )
 
     val calendarDays =
         List(currentMonth.atDay(1).dayOfWeek.value - 1) { 0 } +
@@ -338,7 +346,7 @@ fun HomeScreen(
                         )
 
                         Text(
-                            text = "${(progress * 100).toInt()}%",
+                            text = "${(animatedProgress * 100).toInt()}%",
                             fontWeight = FontWeight.Bold,
                             color = PrimaryGreen
                         )
@@ -347,7 +355,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     LinearProgressIndicator(
-                        progress = { progress },
+                        progress = { animatedProgress  },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)

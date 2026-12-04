@@ -16,6 +16,11 @@ import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 
 // Cleaning task data
 data class ScheduledCleaningTask(
@@ -88,6 +93,12 @@ fun TasksScreen(
     } else {
         completedCount.toFloat() / tasks.size
     }
+    // Animate weekly progress
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = tween(durationMillis = 600),
+        label = "WeeklyProgress"
+    )
 
     Column(
         modifier = Modifier
@@ -140,8 +151,7 @@ fun TasksScreen(
                     )
 
                     Text(
-                        text = "${(progress * 100).toInt()}%",
-                        fontSize = 17.sp,
+                        text = "${(animatedProgress * 100).toInt()}%",                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = Green
                     )
@@ -150,7 +160,7 @@ fun TasksScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 LinearProgressIndicator(
-                    progress = { progress },
+                    progress = { animatedProgress  },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(10.dp),
@@ -271,8 +281,16 @@ fun TasksScreen(
                                     )
                                 }
 
-                                // Completed status
-                                if (isCompleted) {
+                                //Animated completed status
+                                AnimatedVisibility(
+                                    visible = isCompleted,
+                                    enter = fadeIn(
+                                        animationSpec = tween(300)
+                                    ),
+                                    exit = fadeOut(
+                                        animationSpec = tween(300)
+                                    )
+                                ) {
 
                                     Text(
                                         text = "Done",
