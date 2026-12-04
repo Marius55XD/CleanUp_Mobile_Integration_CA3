@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -24,6 +23,10 @@ import java.time.format.TextStyle
 import java.util.Locale
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.focusModifier
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
 
 private val PrimaryGreen = Color(0xFF559B83)
 
@@ -84,24 +87,43 @@ fun HomeScreen(
         List(currentMonth.atDay(1).dayOfWeek.value - 1) { 0 } +
                 (1..currentMonth.lengthOfMonth()).toList()
 
-    Column(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
 
+        //Check available screen width
+        val isTablet = maxWidth >= 600.dp
+
+        //Responsive values
+        val horizontalPadding = if(isTablet) 32.dp else 16.dp
+        val headingSize = if(isTablet) 36.sp else 30.sp
+        val sectionHeadingSize = if(isTablet) 24.sp else 20.sp
+        val calenderHeight = if(isTablet) 240.dp else 180.dp
+
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(16.dp)
+                .background(MaterialTheme.colorScheme.background),
+            horizontalAlignment = Alignment.CenterHorizontally
+
         ) {
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 900.dp)
+                    .weight(1f)
+                    .padding(vertical = 16.dp)
+            ){
 
             // App heading
             Text(
                 text = "CleanUp.",
-                fontSize = 30.sp,
+                fontSize = headingSize,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -116,11 +138,10 @@ fun HomeScreen(
 
             // Calendar card
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 650.dp)
+                    .align(Alignment.CenterHorizontally),
             ) {
 
                 Column(
@@ -193,10 +214,10 @@ fun HomeScreen(
 
                     // Calendar dates
                     LazyVerticalGrid(
-                        columns = GridCells.Fixed(9),
+                        columns = GridCells.Fixed(7),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(180.dp),
+                            .height(calenderHeight),
                         userScrollEnabled = false
                     ) {
 
@@ -249,7 +270,7 @@ fun HomeScreen(
             // Cleaning tasks heading
             Text(
                 text = "Cleaning Tasks",
-                fontSize = 20.sp,
+                fontSize = sectionHeadingSize,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -375,4 +396,5 @@ fun HomeScreen(
             }
         }
     }
+  }
 }

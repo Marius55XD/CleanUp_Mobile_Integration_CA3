@@ -1,66 +1,86 @@
 
 package com.example.cleanup
 
-import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 
-private val NavigationGreen = Color(0xFF559B83)
+private val NavigationGreen = androidx.compose.ui.graphics.Color(0xFF559B83)
 
 data class NavigationItem(
     val title: String,
-    val icon: ImageVector
+    val icon: ImageVector,
+    val route: String
 )
 
 @Composable
 fun BottomNavigationBar(
-    selectedItem: Int,
-    onItemSelected: (Int) -> Unit
+    currentRoute: String?,
+    onItemSelected: (String) -> Unit
 ) {
 
     val items = listOf(
-        NavigationItem("Home", Icons.Default.CalendarMonth),
-        NavigationItem("Tasks", Icons.Default.Checklist),
-        NavigationItem("Add Task", Icons.Default.Add),
-        NavigationItem("Settings", Icons.Default.BarChart)
+
+        NavigationItem(
+            title = "Home",
+            icon = Icons.Default.CalendarMonth,
+            route = "home"
+        ),
+
+        NavigationItem(
+            title = "Tasks",
+            icon = Icons.Default.Checklist,
+            route = "tasks"
+        ),
+
+        NavigationItem(
+            title = "Add Task",
+            icon = Icons.Default.Add,
+            route = "add_task"
+        ),
+
+        NavigationItem(
+            title = "Settings",
+            icon = Icons.Default.Settings,
+            route = "settings"
+        )
     )
 
     NavigationBar(
-        containerColor = Color.White
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
 
-        items.forEachIndexed { index, item ->
+        items.forEach { item ->
 
             NavigationBarItem(
-                selected = selectedItem == index,
+                selected = currentRoute == item.route,
+
                 onClick = {
-                    onItemSelected(index)
+                    onItemSelected(item.route)
                 },
+
                 icon = {
                     Icon(
                         imageVector = item.icon,
                         contentDescription = item.title
                     )
                 },
+
                 label = {
                     Text(item.title)
                 },
+
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = NavigationGreen,
                     selectedTextColor = NavigationGreen,
-                    indicatorColor = Color(0xFFDCEDE5),
-                    unselectedIconColor = Color.Gray,
-                    unselectedTextColor = Color.Gray
+                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
         }

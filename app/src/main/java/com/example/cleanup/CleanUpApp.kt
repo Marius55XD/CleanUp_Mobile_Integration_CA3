@@ -1,3 +1,4 @@
+
 package com.example.cleanup
 
 import android.util.Log
@@ -9,25 +10,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.example.cleanup.ui.CleanUpViewModel
 import java.text.SimpleDateFormat
-import java.util.Locale
 import java.util.Date
+import java.util.Locale
 
 @Composable
 fun CleanUpApp(
     cleanUpViewModel: CleanUpViewModel = viewModel()
 ) {
 
-    // Observe the shared state from the ViewModel
+    // Observe shared state from the ViewModel
     val uiState by cleanUpViewModel.uiState
         .collectAsStateWithLifecycle()
 
-    var selectedScreen by remember {
-        mutableIntStateOf(0)
-    }
+    // Create navigation controller
+    val navController = rememberNavController()
 
     val context = LocalContext.current
+
+    // Observe the current navigation destination
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
     MaterialTheme(
         colorScheme = if (uiState.darkModeEnabled) {
@@ -39,51 +47,74 @@ fun CleanUpApp(
 
         Scaffold(
             bottomBar = {
+
                 BottomNavigationBar(
-                    selectedItem = selectedScreen,
-                    onItemSelected = {
-                        selectedScreen = it
+                    currentRoute = currentRoute,
+                    onItemSelected = { route ->
+
+                        navController.navigate(route) {
+
+                            // Return to the main navigation destination
+                            popUpTo(navController.graph.startDestinationId) {
+                                saveState = true
+                            }
+
+                            // Avoid creating duplicate destinations
+                            launchSingleTop = true
+
+                            // Restore previous screen state
+                            restoreState = true
+                        }
                     }
                 )
             }
         ) { innerPadding ->
 
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
+            // Navigation graph
+            NavHost(
+                navController = navController,
+                startDestination = "home",
+                modifier = Modifier.padding(innerPadding)
             ) {
 
-                when (selectedScreen) {
+                // Home Screen
+                composable("home") {
 
-                    // Home screen
-                    0 -> HomeScreen(
+                    HomeScreen(
                         tasks = uiState.tasks,
                         completedTasks = uiState.completedTasks,
                         onTaskCompleted = { taskId, completed ->
+
                             cleanUpViewModel.setTaskCompleted(
                                 taskId = taskId,
                                 completed = completed
                             )
                         }
                     )
+                }
 
-                    // Cleaning tasks screen
-                    1 -> TasksScreen(
+                // Tasks Screen
+                composable("tasks") {
+
+                    TasksScreen(
                         tasks = uiState.tasks,
                         completionTask = uiState.completedTasks,
                         onTaskCompleted = { taskId, completed ->
+
                             cleanUpViewModel.setTaskCompleted(
                                 taskId = taskId,
                                 completed = completed
                             )
                         }
                     )
+                }
 
-                    // Add task screen
-                    2 -> AddTaskScreen(
+                // Add Task Screen
+                composable("add_task") {
+
+                    AddTaskScreen(
                         onBack = {
-                            selectedScreen = 0
+                            navController.popBackStack()
                         },
 
                         onSave = { name, description, room, date, priority ->
@@ -93,7 +124,7 @@ fun CleanUpApp(
                             Log.d("CleanUp", "Date: $date")
                             Log.d("CleanUp", "Priority: $priority")
 
-                            // Convert the selected date into a weekday
+                            // Convert selected date into a weekday
                             val parsedDate = try {
                                 if (date.isBlank()) {
                                     Date()
@@ -122,7 +153,7 @@ fun CleanUpApp(
                                     Locale.ENGLISH
                                 ).format(parsedDate)
 
-                                // Store the full date for calendar filtering
+                                // Store full date
                                 val scheduledDate = SimpleDateFormat(
                                     "yyyy-MM-dd",
                                     Locale.ENGLISH
@@ -148,15 +179,22 @@ fun CleanUpApp(
                                     Toast.LENGTH_SHORT
                                 ).show()
 
-                                selectedScreen = 1
+                                // Navigate to Tasks screen
+                                navController.navigate("tasks") {
+                                    popUpTo("home")
+                                }
                             }
                         }
                     )
+                }
 
-                    // Settings page
-                    3 -> ProfileScreen(
+                // Settings Screen
+                composable("settings") {
+
+                    ProfileScreen(
                         darkModeEnabled = uiState.darkModeEnabled,
                         onDarkModeChange = { enabled ->
+
                             cleanUpViewModel.setDarkMode(enabled)
                         }
                     )
