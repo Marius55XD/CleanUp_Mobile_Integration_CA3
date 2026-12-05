@@ -29,7 +29,8 @@ data class ScheduledCleaningTask(
     val room: String,
     val day: String,
     val time: String,
-    val scheduledDate: String = ""
+    val scheduledDate: String = "",
+    val priority: String = "Medium"
 )
 
 private val Green = Color(0xFF559B83)
@@ -275,10 +276,15 @@ fun TasksScreen(
                                     )
 
                                     Text(
-                                        text = "${task.room} • ${task.time}",
+                                        text = task.room,
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = when(task.priority){
+                                            "High" -> Color(0xFFD32F2F)
+                                            "Medium" -> Color(0xFFE69500)
+                                            "Low" -> Color(0xFF388E3C)
+                                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
                                     )
                                 }
 

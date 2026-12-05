@@ -1,6 +1,7 @@
 package com.example.cleanup.ui
 
 import android.util.Log
+import androidx.compose.foundation.MutatePriority
 import androidx.lifecycle.ViewModel
 import com.example.cleanup.ScheduledCleaningTask
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +24,8 @@ class CleanUpViewModel : ViewModel() {
         room: String,
         day: String,
         time: String,
-        scheduledDate: String
+        scheduledDate: String,
+        priority: String = "Medium"
     ) {
         val newTask = ScheduledCleaningTask(
             id = nextTaskId++,
@@ -31,7 +33,8 @@ class CleanUpViewModel : ViewModel() {
             room = room,
             day = day,
             time = time,
-            scheduledDate = scheduledDate
+            scheduledDate = scheduledDate,
+            priority  = priority
         )
 
         _uiState.update { currentState ->
@@ -41,6 +44,7 @@ class CleanUpViewModel : ViewModel() {
         }
 
         Log.d("CleanUp", "Task added: $title")
+        Log.d("CleanUp", "Priority: $priority")
     }
 
     // Update task completion

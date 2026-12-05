@@ -164,7 +164,8 @@ fun CleanUpApp(
                                     room = room,
                                     day = taskDay,
                                     time = "Not specified",
-                                    scheduledDate = scheduledDate
+                                    scheduledDate = scheduledDate,
+                                    priority = priority
                                 )
 
                                 Log.d(
