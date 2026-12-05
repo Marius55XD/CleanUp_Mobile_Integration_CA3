@@ -1,0 +1,31 @@
+
+[
+  {
+    "title": "Clean kitchen counters",
+    "room": "Kitchen",
+    "scheduledDate": "2026-12-07",
+    "priority": "High",
+    "isCompleted": false
+  },
+  {
+    "title": "Vacuum living room",
+    "room": "Living Room",
+    "scheduledDate": "2026-12-08",
+    "priority": "Medium",
+    "isCompleted": false
+  },
+  {
+    "title": "Clean bathroom sink",
+    "room": "Bathroom",
+    "scheduledDate": "2026-12-09",
+    "priority": "Low",
+    "isCompleted": false
+  },
+  {
+    "title": "Change bed sheets",
+    "room": "Bedroom",
+    "scheduledDate": "2026-12-10",
+    "priority": "Medium",
+    "isCompleted": false
+  }
+]
