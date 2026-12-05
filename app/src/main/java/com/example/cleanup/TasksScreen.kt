@@ -192,6 +192,7 @@ fun TasksScreen(
                     it.day == day
                 }
 
+
                 if (dailyTasks.isNotEmpty()) {
 
                     // Day heading
@@ -303,6 +304,9 @@ fun TasksScreen(
                         }
                     }
                 }
+            }
+            item(key = "cleaning_tip") {
+                CleaningTipCard()
             }
         }
     }
