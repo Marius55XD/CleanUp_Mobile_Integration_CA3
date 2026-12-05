@@ -31,4 +31,4 @@ We used Kotlin and Jetpack Compose to create an app that helps users organise th
 |---|---|
 | **Marius** | Home Screen, Tasks Screen, Animations, ViewModel, Retrofit |
 | **Gvidonas** | Navigation, Dark Mode, Logging, Add Task Screen, Settings Page, Coil |
-| **Together** | Room Database, Delete Task Function, LazyColumn and Cards |
+| **Together** | Room Database, Delete Task Function, LazyColumn and Cards, ReadMe |
