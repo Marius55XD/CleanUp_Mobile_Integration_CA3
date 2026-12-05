@@ -148,7 +148,7 @@ fun HomeScreen(
                     modifier = Modifier.padding(16.dp)
                 ) {
 
-                    // Month and year
+                    //Month and year
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -330,9 +330,15 @@ fun HomeScreen(
                                 )
 
                                 Text(
-                                    text = "${task.room} • ${task.time}",
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    text = "${task.room} • ${task.priority}",
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = when (task.priority) {
+                                        "High" -> Color(0xFFD32F2F)
+                                        "Medium" -> Color(0xFFE69500)
+                                        "Low" -> Color(0xFF388E3C)
+                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
                                 )
                             }
                         }

@@ -99,12 +99,13 @@ fun CleanUpApp(
                     TasksScreen(
                         tasks = uiState.tasks,
                         completionTask = uiState.completedTasks,
-                        onTaskCompleted = { taskId, completed ->
 
-                            cleanUpViewModel.setTaskCompleted(
-                                taskId = taskId,
-                                completed = completed
-                            )
+                        onTaskCompleted = { taskId, completed ->
+                            cleanUpViewModel.setTaskCompleted(taskId, completed)
+                        },
+
+                        onDeleteTask = { taskId ->
+                            cleanUpViewModel.deleteTask(taskId)
                         }
                     )
                 }

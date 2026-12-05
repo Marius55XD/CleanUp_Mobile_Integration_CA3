@@ -21,8 +21,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 
-// Cleaning task data
+//Cleaning task data
 data class ScheduledCleaningTask(
     val id: Int,
     val title: String,
@@ -39,10 +41,10 @@ private val Green = Color(0xFF559B83)
 fun TasksScreen(
     tasks: List<ScheduledCleaningTask>,
     completionTask: Set<Int>,
-    onTaskCompleted: (Int, Boolean) -> Unit
+    onTaskCompleted: (Int, Boolean) -> Unit,
+    onDeleteTask: (Int) -> Unit
 ) {
 
-    // Days of the week
     val days = listOf(
         "Monday",
         "Tuesday",
@@ -52,6 +54,9 @@ fun TasksScreen(
         "Saturday",
         "Sunday"
     )
+    var taskToDelete by remember {
+        mutableStateOf<ScheduledCleaningTask?>(null)
+    }
 
     // Calculate the Monday of the current week
     val weekStart = remember {
@@ -70,7 +75,7 @@ fun TasksScreen(
         }
     }
 
-    // Calculate the date for each weekday
+    //Calculate the date for each weekday
     val dateFormat = remember {
         SimpleDateFormat("d MMMM", Locale.getDefault())
     }
@@ -108,7 +113,6 @@ fun TasksScreen(
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
 
-        // Screen heading
         Text(
             text = "My Cleaning Tasks",
             fontSize = 28.sp,
@@ -126,7 +130,7 @@ fun TasksScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Progress summary
+        //progress summary
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
@@ -181,7 +185,7 @@ fun TasksScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Tasks grouped by day
+        //tasks grouped by day
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -196,7 +200,7 @@ fun TasksScreen(
 
                 if (dailyTasks.isNotEmpty()) {
 
-                    // Day heading
+                    //Day heading
                     item {
 
                         Column {
@@ -216,7 +220,7 @@ fun TasksScreen(
                         }
                     }
 
-                    // Tasks for that day
+                    //tasks for that day
                     items(
                         items = dailyTasks,
                         key = { it.id }
@@ -240,7 +244,6 @@ fun TasksScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
 
-                                // Task completion checkbox
                                 Checkbox(
                                     checked = isCompleted,
                                     onCheckedChange = { checked ->
@@ -255,7 +258,7 @@ fun TasksScreen(
                                     modifier = Modifier.width(10.dp)
                                 )
 
-                                // Task information
+                                //Task info
                                 Column(
                                     modifier = Modifier.weight(1f)
                                 ) {
@@ -274,12 +277,11 @@ fun TasksScreen(
                                     Spacer(
                                         modifier = Modifier.height(5.dp)
                                     )
-
                                     Text(
-                                        text = task.room,
+                                        text = "${task.room} • ${task.priority}",
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = when(task.priority){
+                                        color = when (task.priority) {
                                             "High" -> Color(0xFFD32F2F)
                                             "Medium" -> Color(0xFFE69500)
                                             "Low" -> Color(0xFF388E3C)
@@ -308,6 +310,17 @@ fun TasksScreen(
                                 }
                             }
                         }
+                        IconButton(
+                            onClick = {
+                                taskToDelete = task
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Delete ${task.title}",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                 }
             }
@@ -315,5 +328,51 @@ fun TasksScreen(
                 CleaningTipCard()
             }
         }
+        // Delete confirmation dialog
+        taskToDelete?.let { task ->
+
+            AlertDialog(
+                onDismissRequest = {
+                    taskToDelete = null
+                },
+
+                title = {
+                    Text("Delete Task?")
+                },
+
+                text = {
+                    Text(
+                        "Are you sure you want to delete '${task.title}'?"
+                    )
+                },
+
+                confirmButton = {
+
+                    TextButton(
+                        onClick = {
+                            onDeleteTask(task.id)
+                            taskToDelete = null
+                        }
+                    ) {
+
+                        Text(
+                            text = "Delete",
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                },
+
+                dismissButton = {
+
+                    TextButton(
+                        onClick = {
+                            taskToDelete = null
+                        }
+                    ) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
     }
-}
+    }
