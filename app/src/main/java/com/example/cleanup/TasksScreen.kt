@@ -1,10 +1,18 @@
+
 package com.example.cleanup
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,15 +24,8 @@ import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 
-//Cleaning task data
+// Cleaning task data
 data class ScheduledCleaningTask(
     val id: Int,
     val title: String,
@@ -58,7 +59,7 @@ fun TasksScreen(
         mutableStateOf<ScheduledCleaningTask?>(null)
     }
 
-    // Calculate the Monday of the current week
+    // Calculate Monday of the current week
     val weekStart = remember {
         Calendar.getInstance().apply {
             val currentDay = get(Calendar.DAY_OF_WEEK)
@@ -74,16 +75,12 @@ fun TasksScreen(
             set(Calendar.MILLISECOND, 0)
         }
     }
-
-    //Calculate the date for each weekday
     val dateFormat = remember {
         SimpleDateFormat("d MMMM", Locale.getDefault())
     }
 
     val dayDates = days.mapIndexed { index, day ->
-
         val calendar = weekStart.clone() as Calendar
-
         calendar.add(Calendar.DAY_OF_MONTH, index)
 
         day to dateFormat.format(calendar.time)
@@ -130,7 +127,7 @@ fun TasksScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        //progress summary
+        //Progress summary
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
@@ -156,7 +153,8 @@ fun TasksScreen(
                     )
 
                     Text(
-                        text = "${(animatedProgress * 100).toInt()}%",                        fontSize = 17.sp,
+                        text = "${(animatedProgress * 100).toInt()}%",
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = Green
                     )
@@ -165,7 +163,7 @@ fun TasksScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 LinearProgressIndicator(
-                    progress = { animatedProgress  },
+                    progress = { animatedProgress },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(10.dp),
@@ -197,11 +195,10 @@ fun TasksScreen(
                     it.day == day
                 }
 
-
                 if (dailyTasks.isNotEmpty()) {
 
                     //Day heading
-                    item {
+                    item(key = "day_$day") {
 
                         Column {
 
@@ -240,25 +237,21 @@ fun TasksScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(16.dp),
+                                    .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
 
+                                // Task checkbox
                                 Checkbox(
                                     checked = isCompleted,
-                                    onCheckedChange = { checked ->
-                                        onTaskCompleted(task.id, checked)
-                                    },
-                                    colors = CheckboxDefaults.colors(
-                                        checkedColor = Green
-                                    )
+                                    onCheckedChange = { completed ->
+                                        onTaskCompleted(task.id, completed)
+                                    }
                                 )
 
                                 Spacer(
-                                    modifier = Modifier.width(10.dp)
+                                    modifier = Modifier.width(8.dp)
                                 )
-
-                                //Task info
                                 Column(
                                     modifier = Modifier.weight(1f)
                                 ) {
@@ -266,20 +259,12 @@ fun TasksScreen(
                                     Text(
                                         text = task.title,
                                         fontSize = 18.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (isCompleted) {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        }
+                                        fontWeight = FontWeight.SemiBold
                                     )
 
-                                    Spacer(
-                                        modifier = Modifier.height(5.dp)
-                                    )
                                     Text(
                                         text = "${task.room} • ${task.priority}",
-                                        fontSize = 18.sp,
+                                        fontSize = 15.sp,
                                         fontWeight = FontWeight.Medium,
                                         color = when (task.priority) {
                                             "High" -> Color(0xFFD32F2F)
@@ -288,38 +273,34 @@ fun TasksScreen(
                                             else -> MaterialTheme.colorScheme.onSurfaceVariant
                                         }
                                     )
+
+                                    //Animated Done status
+                                    AnimatedVisibility(
+                                        visible = isCompleted,
+                                        enter = fadeIn(),
+                                        exit = fadeOut()
+                                    ) {
+                                        Text(
+                                            text = "Done",
+                                            color = Green
+                                        )
+                                    }
                                 }
 
-                                //Animated completed status
-                                AnimatedVisibility(
-                                    visible = isCompleted,
-                                    enter = fadeIn(
-                                        animationSpec = tween(300)
-                                    ),
-                                    exit = fadeOut(
-                                        animationSpec = tween(300)
-                                    )
+                                //delete icon
+                                IconButton(
+                                    onClick = {
+                                        taskToDelete = task
+                                    }
                                 ) {
 
-                                    Text(
-                                        text = "Done",
-                                        fontSize = 14.sp,
-                                        color = Green,
-                                        fontWeight = FontWeight.Bold
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = "Delete ${task.title}",
+                                        tint = MaterialTheme.colorScheme.error
                                     )
                                 }
                             }
-                        }
-                        IconButton(
-                            onClick = {
-                                taskToDelete = task
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = "Delete ${task.title}",
-                                tint = MaterialTheme.colorScheme.error
-                            )
                         }
                     }
                 }
@@ -328,51 +309,43 @@ fun TasksScreen(
                 CleaningTipCard()
             }
         }
-        // Delete confirmation dialog
-        taskToDelete?.let { task ->
+    }
 
-            AlertDialog(
-                onDismissRequest = {
-                    taskToDelete = null
-                },
+    //delete confirmation
+    taskToDelete?.let { task ->
 
-                title = {
-                    Text("Delete Task?")
-                },
+        AlertDialog(
+            onDismissRequest = { taskToDelete = null },
 
-                text = {
+            title = { Text("Delete Task?") },
+
+            text = {
+                Text("Are you sure you want to delete '${task.title}'?")
+            },
+
+            confirmButton = {
+
+                TextButton(
+                    onClick = { onDeleteTask(task.id)
+                        taskToDelete = null
+                    }
+                ) {
+
                     Text(
-                        "Are you sure you want to delete '${task.title}'?"
+                        text = "Delete",
+                        color = MaterialTheme.colorScheme.error
                     )
-                },
-
-                confirmButton = {
-
-                    TextButton(
-                        onClick = {
-                            onDeleteTask(task.id)
-                            taskToDelete = null
-                        }
-                    ) {
-
-                        Text(
-                            text = "Delete",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                },
-
-                dismissButton = {
-
-                    TextButton(
-                        onClick = {
-                            taskToDelete = null
-                        }
-                    ) {
-                        Text("Cancel")
-                    }
                 }
-            )
-        }
+            },
+
+            dismissButton = {
+
+                TextButton(
+                    onClick = { taskToDelete = null }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
-    }
+}
