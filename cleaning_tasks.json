@@ -3,7 +3,7 @@
   {
     "title": "Clean kitchen counters",
     "room": "Kitchen",
-    "scheduledDate": "2026-12-07",
+    "scheduledDate": "2026-12-05",
     "priority": "High",
     "isCompleted": false
   },
@@ -27,5 +27,48 @@
     "scheduledDate": "2026-12-10",
     "priority": "Medium",
     "isCompleted": false
-  }
+  },
+    {
+    "title": "Vacuum the room",
+    "room": "Bedroom",
+    "scheduledDate": "2026-12-10",
+    "priority": "High",
+    "isCompleted": false
+  },
+    {
+    "title": "Clean the dishes",
+    "room": "Kitchen",
+    "scheduledDate": "2026-12-10",
+    "priority": "Medium",
+    "isCompleted": false
+  },
+   {
+    "title": "Organise wardrobe",
+    "room": "Bedroom",
+    "scheduledDate": "2026-12-08",
+    "priority": "Low",
+    "isCompleted": false
+  },
+  {
+    "title": "Take out rubbish",
+    "room": "Kitchen",
+    "scheduledDate": "2026-12-09",
+    "priority": "High",
+    "isCompleted": false
+  }, 
+  {
+    "title": "Mop hallway",
+    "room": "Hallway",
+    "scheduledDate": "2026-12-05",
+    "priority": "Medium",
+    "isCompleted": false
+  },
+  {
+  "title": "Deep clean the oven",
+  "room": "Kitchen",
+  "scheduledDate": "2026-12-05",
+  "priority": "High",
+  "isCompleted": false
+},
+  
 ]
